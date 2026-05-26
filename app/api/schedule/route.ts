@@ -3,16 +3,12 @@ import type { ScheduleResponse } from "@/lib/schedule/types"
 
 export const revalidate = 60
 
-export async function GET() {
-  const sheetId = process.env.SHEET_ID
-  const gid = process.env.SHEET_GID ?? "0"
+/** Public Golden Rabbit Dec 2025 sheet — override with SHEET_ID on Vercel if needed. */
+const DEFAULT_SHEET_ID = "1P--wtuvsTjwTc4ry_fk7GSQmgqqXL9QSUF0ZHNBtw24"
 
-  if (!sheetId) {
-    return Response.json(
-      { error: "SHEET_ID environment variable is not configured" },
-      { status: 500 }
-    )
-  }
+export async function GET() {
+  const sheetId = process.env.SHEET_ID?.trim() || DEFAULT_SHEET_ID
+  const gid = process.env.SHEET_GID?.trim() || "0"
 
   const url = getSheetExportUrl(sheetId, gid)
 
