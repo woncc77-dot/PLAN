@@ -64,11 +64,7 @@ export function WeekView({ anchor, events, onSelectDate }: WeekViewProps) {
                         종일
                       </p>
                       {allDay.map((event) => (
-                        <EventChip
-                          key={event.id}
-                          event={event}
-                          onClick={() => onSelectDate(dateKey)}
-                        />
+                        <EventChip key={event.id} event={event} interactive={false} />
                       ))}
                     </div>
                   )}
@@ -80,11 +76,7 @@ export function WeekView({ anchor, events, onSelectDate }: WeekViewProps) {
                         </p>
                       )}
                       {timed.map((event) => (
-                        <EventChip
-                          key={event.id}
-                          event={event}
-                          onClick={() => onSelectDate(dateKey)}
-                        />
+                        <EventChip key={event.id} event={event} interactive={false} />
                       ))}
                     </div>
                   )}

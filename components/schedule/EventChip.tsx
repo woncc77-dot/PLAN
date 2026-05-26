@@ -10,26 +10,30 @@ import type { ScheduleEvent } from "@/lib/schedule/types"
 type EventChipProps = {
   event: ScheduleEvent
   compact?: boolean
+  /** false when a parent (day cell, card) handles clicks — avoids nested buttons */
+  interactive?: boolean
   onClick?: () => void
 }
 
-export function EventChip({ event, compact = false, onClick }: EventChipProps) {
+export function EventChip({
+  event,
+  compact = false,
+  interactive = true,
+  onClick,
+}: EventChipProps) {
   const colors = getDepartmentColor(event.department)
 
-  return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation()
-        onClick?.()
-      }}
-      className={cn(
-        "flex w-full min-w-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-left text-[11px] leading-tight transition-opacity hover:opacity-90",
-        colors.bg,
-        colors.border,
-        event.completed && "opacity-60"
-      )}
-    >
+  const className = cn(
+    "flex w-full min-w-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-left text-[11px] leading-tight",
+    colors.bg,
+    colors.border,
+    event.completed && "opacity-60",
+    interactive &&
+      "transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  )
+
+  const content = (
+    <>
       {event.completed && (
         <Check className="size-3 shrink-0 text-muted-foreground" aria-hidden />
       )}
@@ -52,6 +56,27 @@ export function EventChip({ event, compact = false, onClick }: EventChipProps) {
       >
         {event.title}
       </span>
+    </>
+  )
+
+  if (!interactive) {
+    return (
+      <div className={className} aria-hidden>
+        {content}
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation()
+        onClick?.()
+      }}
+      className={className}
+    >
+      {content}
     </button>
   )
 }

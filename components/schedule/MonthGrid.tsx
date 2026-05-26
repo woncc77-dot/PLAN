@@ -80,12 +80,7 @@ export function MonthGrid({ month, events, onSelectDate }: MonthGridProps) {
 
               <div className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-hidden">
                 {visible.map((event) => (
-                  <EventChip
-                    key={event.id}
-                    event={event}
-                    compact
-                    onClick={() => onSelectDate(dateKey)}
-                  />
+                  <EventChip key={event.id} event={event} compact interactive={false} />
                 ))}
                 {hiddenCount > 0 && (
                   <span className="px-1 text-[10px] font-medium text-muted-foreground">
