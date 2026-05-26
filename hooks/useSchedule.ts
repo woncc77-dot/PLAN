@@ -5,10 +5,13 @@ import useSWR from "swr"
 
 import type { ScheduleResponse } from "@/lib/schedule/types"
 
-const REFRESH_INTERVAL = 60_000
+const REFRESH_INTERVAL = 30_000
 
 async function fetchSchedule(): Promise<ScheduleResponse> {
-  const res = await fetch("/api/schedule")
+  const res = await fetch(`/api/schedule?_=${Date.now()}`, {
+    cache: "no-store",
+    headers: { "Cache-Control": "no-cache" },
+  })
   if (!res.ok) {
     const body = await res.json().catch(() => ({}))
     throw new Error(body.error ?? `Failed to load schedule (${res.status})`)
@@ -18,22 +21,25 @@ async function fetchSchedule(): Promise<ScheduleResponse> {
 
 export function useSchedule() {
   const { data, error, isLoading, isValidating, mutate } = useSWR<ScheduleResponse>(
-    "/api/schedule",
+    "schedule-live",
     fetchSchedule,
     {
       refreshInterval: REFRESH_INTERVAL,
       revalidateOnFocus: true,
       revalidateOnReconnect: true,
-      dedupingInterval: 5_000,
+      dedupingInterval: 2_000,
+      keepPreviousData: true,
     }
   )
 
-  const refresh = useCallback(() => mutate(), [mutate])
+  const refresh = useCallback(async () => {
+    await mutate(fetchSchedule(), { revalidate: false })
+  }, [mutate])
 
   useEffect(() => {
     const onVisibility = () => {
       if (document.visibilityState === "visible") {
-        mutate()
+        void mutate()
       }
     }
     document.addEventListener("visibilitychange", onVisibility)

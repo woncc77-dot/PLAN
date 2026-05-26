@@ -109,7 +109,7 @@ export function ScheduleDashboard() {
         </h1>
         {fetchedAt && (
           <p className="text-xs text-muted-foreground">
-            Google Sheets 연동 · {formatFetchedAt(fetchedAt)}
+            Google Sheets 연동 · {formatFetchedAt(fetchedAt)} · 30초마다 자동 갱신
             {isValidating && " · 업데이트 중…"}
           </p>
         )}
